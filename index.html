@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fun for Kids · 100 juegos rápidos</title>
+<meta name="description" content="100 mini juegos rápidos para chicos: frena justo a tiempo, reacciona rápido, encuentra el intruso y más. ¡3 rondas en cada juego!">
+<meta property="og:title" content="Fun for Kids · 100 juegos rápidos">
+<meta property="og:description" content="Frena justo a tiempo, reacciona rápido y encuentra el intruso. ¿Cuántos puntos haces?">
+<meta property="og:image" content="/logo.png">
+<link rel="icon" href="/icon.png">
+<link rel="apple-touch-icon" href="/icon.png">
+<meta name="theme-color" content="#2F8CF0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="confetti" aria-hidden="true"></div>
+
+<header class="hero">
+  <img class="logo" src="/logo.png" alt="Fun for Kids" width="260" height="260">
+  <p class="tagline">100 juegos rápidos · 3 rondas cada uno · <b>¿cuántos puntos haces?</b></p>
+  <div class="hero-actions">
+    <button class="btn btn-big" id="randomBtn">🎲 ¡Juego al azar!</button>
+    <button class="btn btn-ghost" id="soundBtn" aria-pressed="true">🔊 Sonido</button>
+  </div>
+  <div class="stats" id="stats"></div>
+</header>
+
+<main>
+  <nav class="chips" id="chips" aria-label="Categorías"></nav>
+  <section class="grid" id="grid" aria-label="Juegos"></section>
+</main>
+
+<footer class="foot">
+  <img src="/icon.png" alt="" width="40" height="40">
+  <span>Fun for Kids · Juegos para jugar en familia</span>
+</footer>
+
+<!-- Pantalla de juego -->
+<div class="play" id="play" hidden>
+  <div class="play-card">
+    <div class="play-top">
+      <button class="icon-btn" id="closeBtn" aria-label="Salir">✕</button>
+      <div class="play-title" id="playTitle"></div>
+      <div class="round-dots" id="roundDots"></div>
+    </div>
+    <div class="caption" id="caption"></div>
+    <div class="stage" id="stage"></div>
+    <div class="hint" id="hint"></div>
+  </div>
+</div>
+
+<script src="/games.js"></script>
+<script src="/engine.js"></script>
+</body>
+</html>
