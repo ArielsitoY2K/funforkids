@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juegos audiovisuales · MPG Producciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:radial-gradient(50% 40% at 20% 10%,rgba(224,38,43,.2),transparent 70%),#0A0A0A;color:#F7F6F3;font-family:Inter,sans-serif;padding:32px 16px}
+  h1{font-family:"Baloo 2";font-weight:800;font-size:clamp(30px,5vw,48px);margin:0 0 6px;text-align:center}
+  h1 span{color:#5FA83D}
+  p.lead{color:#A8A49D;text-align:center;margin:0 0 28px}
+  .games{display:flex;flex-wrap:wrap;gap:24px;justify-content:center}
+  .g{width:min(440px,100%)}
+  iframe{width:100%;height:720px;border:0;border-radius:20px;display:block}
+  details{margin-top:10px;color:#A8A49D;font-size:13px}
+  code{display:block;white-space:pre-wrap;word-break:break-all;background:#141414;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px;margin-top:6px;color:#F7F6F3}
+</style>
+</head>
+<body>
+  <h1>Jugá a ser parte del <span>rodaje</span>.</h1>
+  <p class="lead">Tres mini juegos de 3 tomas cada uno. ¿Llegás a nivel profesional?</p>
+  <div class="games" id="games"></div>
+<script>
+  const G = [["sincro", "Sincro de claqueta"], ["foco", "Hacé foco"], ["rec", "¡Grabá la toma!"]];
+  const base = location.origin + location.pathname.replace(/index\.html$/, "");
+  document.getElementById("games").innerHTML = G.map(([f, t]) => {
+    const src = base + f + ".html";
+    const code = '<iframe src="' + src + '" title="' + t + '" width="100%" height="720" style="border:0;max-width:460px;border-radius:20px" allow="clipboard-write; web-share" loading="lazy"></iframe>';
+    return '<div class="g"><iframe src="' + f + '.html" title="' + t + '" allow="clipboard-write; web-share" loading="lazy"></iframe>' +
+      '<details><summary>Código para incrustar «' + t + '»</summary><code></code></details></div>';
+  }).join("");
+  document.querySelectorAll("code").forEach((c, i) => {
+    const [f, t] = G[i];
+    c.textContent = '<iframe src="' + base + f + '.html" title="' + t + '" width="100%" height="720" style="border:0;max-width:460px;border-radius:20px" allow="clipboard-write; web-share" loading="lazy"></iframe>';
+  });
+</script>
+</body>
+</html>

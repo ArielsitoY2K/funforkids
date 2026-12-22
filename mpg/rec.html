@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¡Grabá la toma! · MPG Producciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mpg.css">
+</head>
+<body>
+<script src="mpg.js"></script>
+<script>
+/* Juego 3: cobertura en vivo. Apretá REC en el momento justo, sin caer en los amagues */
+const MOMENTS = [
+  { idle: "🧑‍🎤", sig: "🎆", text: "¡FUEGOS!", decoys: [] },
+  { idle: "🎸", sig: "🤘", text: "¡SALTÓ!", decoys: [{ e: "📱", t: "Un flash de celular…" }] },
+  { idle: "🥁", sig: "🎊", text: "¡CONFETI!", decoys: [{ e: "🎈", t: "Un globo…" }, { e: "💡", t: "Las luces…" }] }
+];
+MPG.run({
+  title: "¡Grabá la toma!",
+  icon: "🔴",
+  sub: "Cobertura en vivo: tocá REC en el instante en que pasa el momento. Si te adelantás, perdés la toma.",
+  intro: "Estás cubriendo un show en vivo. Tocá REC justo cuando pase el momento. ¡No te adelantes!",
+  roundText: ["", "Ojo: puede haber un amague…", "Última toma: ¡dos amagues!"],
+  tiers: ["Camarógrafo/a de festival", "Segunda cámara", "Pasante"],
+  round: (A, r) => new Promise(async (res) => {
+    const { stage, el } = A, m = MOMENTS[r];
+    stage.style.background = "radial-gradient(70% 50% at 50% 30%, #3a1420, #0a0a0a 70%)";
+    const beams = el("div"); beams.style.cssText = "position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(75,46,131,.35) 42%,transparent 50%),linear-gradient(70deg,transparent 50%,rgba(38,71,214,.3) 57%,transparent 64%)";
+    const big = el("div", "", m.idle); big.style.cssText = "position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:130px;line-height:1;transition:transform .15s";
+    const flash = el("div"); flash.style.cssText = "position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .25s;z-index:3;pointer-events:none";
+    const crowd = el("div", "", "🙌 🤘 👏 🙌 🤘"); crowd.style.cssText = "position:absolute;bottom:70px;left:0;right:0;text-align:center;font-size:34px";
+    stage.append(beams, big, crowd, flash, el("div", "frame", "<span></span>"));
+    const rec = el("div", "rec", '<i style="background:#A8A49D;animation:none"></i>STBY'); stage.appendChild(rec);
+    const btn = el("div"); btn.style.cssText = "position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;width:58px;height:58px;border-radius:50%;border:4px solid #F7F6F3;display:flex;align-items:center;justify-content:center";
+    btn.innerHTML = '<div style="width:38px;height:38px;border-radius:50%;background:#E0262B"></div>'; stage.appendChild(btn);
+    const cnt = A.counter("FRAMES DE REACCIÓN"); cnt.set("0");
+    let phase = "wait", t0 = 0, done = false;
+    const setRec = () => { rec.innerHTML = "<i></i>REC"; btn.firstChild.style.borderRadius = "8px"; btn.firstChild.style.width = btn.firstChild.style.height = "26px"; };
+    const end = (label, pts, text, good) => {
+      if (done) return; done = true; A.clearTap(); A.hint("");
+      good ? A.sfx.win() : (A.sfx.bad(), A.shake()); A.burst(text, good); res({ label, pts });
+    };
+    A.onTap(() => {
+      if (done) return;
+      setRec(); A.sfx.tick();
+      if (phase !== "go") return end("Muy pronto", 0, "¡TE ADELANTASTE!", false);
+      const ms = performance.now() - t0, fr = Math.round(ms / (1000 / 24));
+      cnt.set(String(fr));
+      const pts = A.clamp(Math.round(100 - (ms - 220) / 5), 0, 100);
+      end(fr + " fr (" + Math.round(ms) + " ms)", pts, ms < 300 ? "¡TOMA PERFECTA!" : ms < 450 ? "¡LA TENÉS!" : "¡CASI SE TE ESCAPA!", ms < 450);
+    });
+    A.hint("✋ Esperá el momento…");
+    for (const d of m.decoys) {
+      await A.wait(A.rand(900, 1900)); if (done) return;
+      phase = "decoy"; big.textContent = d.e; A.caption(d.t); A.sfx.tick();
+      await A.wait(700); if (done) return;
+      big.textContent = m.idle; phase = "wait";
+    }
+    await A.wait(A.rand(1300, 3200)); if (done) return;
+    phase = "go"; t0 = performance.now();
+    big.textContent = m.sig; big.style.transform = "translate(-50%,-50%) scale(1.25)";
+    flash.style.opacity = ".55"; setTimeout(() => { flash.style.opacity = "0"; }, 90);
+    A.caption(m.text); A.sfx.go();
+    const b = A.burst(m.text, true); b.style.top = "16%";
+    A.hint("👆 ¡REC!");
+    A.loop(() => {
+      if (done) return false;
+      const ms = performance.now() - t0; cnt.set(String(Math.round(ms / (1000 / 24))));
+      if (ms > 1500) { end("Se escapó", 0, "¡SE TE ESCAPÓ!", false); return false; }
+    });
+  })
+});
+</script>
+</body>
+</html>
